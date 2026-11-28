@@ -5,6 +5,14 @@ While building, entries live under **Unreleased**; they get a date when shipped.
 
 ## Unreleased
 
+### 2026-11-28 — Final version
+- Storm and debrief screenshots re-shot on the final airframe (forward
+  parasol wing) so the whole dossier matches the shipped geometry.
+- GitHub Pages verified live: https://mochiku444.github.io/lantern-mail/
+  serves the game (index + module scripts, HTTP 200).
+- Final verification state: headless playtest 21/21 assertions, 0 page
+  errors; layouts checked at 360×800, 1920×1080 and 800×300.
+
 ### 2026-11-28 — Project start
 - Project scaffolded from scratch: modular `src/` (single-job file names),
   vendored Three.js r160 for fully offline play, importmap entry.
