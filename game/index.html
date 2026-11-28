@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Lantern Mail — a night mail seaplane game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <canvas id="tape-spd" class="tape tape-left" width="92" height="230"></canvas>
+  <canvas id="tape-alt" class="tape tape-right" width="92" height="230"></canvas>
+  <canvas id="strip-hdg" width="300" height="46"></canvas>
+
+  <div id="objective">
+    <div id="obj-title">FIRST LANTERN</div>
+    <div id="obj-text">Throttle up</div>
+    <div id="obj-sub"></div>
+    <div id="hud-score">000000</div>
+  </div>
+
+  <div id="reticle">+</div>
+  <div id="ring-arrow">▲</div>
+  <div id="hud-vs"></div>
+
+  <div id="meters">
+    <div class="meter"><span class="m-label">THR</span><div class="m-track"><div id="bar-thr" class="m-fill thr"></div></div></div>
+    <div class="meter" id="row-fuel"><span class="m-label">FUEL</span><div class="m-track"><div id="bar-fuel" class="m-fill fuel"></div></div></div>
+    <div class="meter"><span class="m-label">HULL</span><div class="m-track"><div id="bar-hull" class="m-fill hull"></div></div></div>
+  </div>
+
+  <canvas id="radar" width="148" height="148"></canvas>
+  <div id="message"></div>
+  <div id="atc">Lantern Tower is listening on 118.7</div>
+  <div id="controls-hint">W/S pitch · A/D bank · Shift/Ctrl throttle · Space brake · C camera · P pause</div>
+</div>
+
+<!-- ============ Touch controls ============ -->
+<div id="touch-ui" class="hidden">
+  <div id="touch-stick"><div id="stick-base"></div></div>
+  <div id="stick-knob"></div>
+  <div id="touch-throttle"><div id="thr-fill"></div><span>THR</span></div>
+  <button id="btn-brake-touch" class="touch-btn">BRAKE</button>
+  <button id="btn-cam-touch" class="touch-btn">CAM</button>
+  <button id="btn-pause-touch" class="touch-btn">II</button>
+</div>
+
+<!-- ============ Title ============ -->
+<div id="title-screen" class="screen">
+  <div class="title-block">
+    <h1>LANTERN MAIL</h1>
+    <p class="tagline">Night mail over a volcanic archipelago</p>
+    <button id="btn-engage" class="big-btn">ENGAGE</button>
+    <p class="fineprint">A seaplane, six sorties, and every lantern lit</p>
+  </div>
+</div>
+
+<!-- ============ Lobby ============ -->
+<div id="lobby" class="screen hidden">
+  <div class="lobby-panel">
+    <h2>LANTERN MAIL — SORTIE BOARD</h2>
+    <div class="plane-card">
+      <div class="p-name">LM-1 “LANTERN”</div>
+      <div class="p-spec">Seaplane · twin floats · cruise 34 kt · stall 26 kt · lands on strip or water</div>
+      <div class="p-note">Touchdown grades: <b>S</b> silk · <b>A</b> tidy · <b>B</b> firm · <b>C</b> the tower winced. Sink rate and centreline decide.</div>
+    </div>
+    <div id="sortie-list"></div>
+    <div class="settings-row">
+      <span class="set-label">GRAPHICS</span>
+      <div id="quality-row">
+        <button data-q="low">LOW</button>
+        <button data-q="med">MEDIUM</button>
+        <button data-q="high">HIGH</button>
+      </div>
+      <button id="btn-sound">SOUND: ON</button>
+      <button id="btn-fs-lobby">FULLSCREEN</button>
+    </div>
+    <p class="fineprint">Click a sortie to fly · keys 1–6 · graphics apply here in the hangar, never mid-flight</p>
+  </div>
+</div>
+
+<!-- ============ Pause ============ -->
+<div id="pause" class="screen hidden">
+  <div class="pause-panel">
+    <h2>PAUSED</h2>
+    <button id="btn-resume" class="big-btn">RESUME</button>
+    <button id="btn-pause-sound" class="menu-btn">SOUND: ON</button>
+    <button id="btn-pause-fs" class="menu-btn">FULLSCREEN</button>
+    <button id="btn-quit" class="menu-btn">QUIT TO HANGAR</button>
+  </div>
+</div>
+
+<!-- ============ Debrief ============ -->
+<div id="debrief" class="screen hidden">
+  <div class="debrief-panel">
+    <h2 id="debrief-title">SORTIE COMPLETE</h2>
+    <p id="debrief-sub"></p>
+    <div id="debrief-rows"></div>
+    <div class="debrief-btns">
+      <button id="btn-again" class="big-btn">FLY AGAIN</button>
+      <button id="btn-debrief-lobby" class="menu-btn">SORTIE BOARD</button>
+    </div>
+    <p class="fineprint">Enter — fly again · Esc — sortie board</p>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

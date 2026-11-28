@@ -1,0 +1,234 @@
+/* Lantern Mail — night-mail amber-on-deep-blue UI. Layout is built on
+   100dvh + safe-area insets and clamp() type so nothing clips on a
+   short phone landscape or a tall desktop (Universal Craft Rule). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #060b16; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #e9eef5;
+  height: 100dvh;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.tape { position: absolute; top: 50%; transform: translateY(-50%); width: clamp(56px, 9vw, 92px); height: auto; }
+.tape-left { left: calc(6px + env(safe-area-inset-left)); }
+.tape-right { right: calc(6px + env(safe-area-inset-right)); }
+#strip-hdg {
+  position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: clamp(190px, 34vw, 300px); height: auto;
+}
+#objective {
+  position: absolute; top: calc(6px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left));
+  background: rgba(8, 14, 22, 0.55); border: 1px solid rgba(160, 200, 230, 0.3);
+  border-radius: 8px; padding: 7px 10px; max-width: min(44vw, 330px);
+}
+#obj-title { font-weight: 800; letter-spacing: 0.12em; font-size: clamp(11px, 1.7vw, 15px); color: #ffd98a; }
+#obj-text { font-size: clamp(11px, 1.6vw, 14px); margin-top: 2px; }
+#obj-sub { font-size: clamp(10px, 1.4vw, 12px); color: #ff9d8a; font-weight: 700; min-height: 1em; }
+#hud-score { font-family: ui-monospace, Menlo, monospace; font-size: clamp(13px, 2vw, 18px); color: #ffe9b0; margin-top: 3px; letter-spacing: 0.14em; }
+#reticle {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 22px; color: rgba(255, 233, 176, 0.85); text-shadow: 0 0 6px rgba(0,0,0,0.6);
+}
+#ring-arrow {
+  position: absolute; top: 34%; left: 50%; transform: translate(-50%, 0);
+  font-size: clamp(16px, 2.6vw, 24px); color: #ffb84d; text-shadow: 0 0 8px rgba(255, 157, 46, 0.8);
+  transition: opacity 0.3s;
+}
+#hud-vs {
+  position: absolute; top: calc(50% + 26px); left: 50%; transform: translateX(-50%);
+  font-family: ui-monospace, Menlo, monospace; font-size: clamp(11px, 1.6vw, 14px); color: #9fe8a9;
+  text-shadow: 0 0 6px rgba(0,0,0,0.7);
+}
+#meters {
+  position: absolute; left: calc(8px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom));
+  width: clamp(130px, 20vw, 190px); display: flex; flex-direction: column; gap: 5px;
+}
+.meter { display: flex; align-items: center; gap: 7px; }
+.m-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; width: 34px; color: #bcd2e6; }
+.m-track { flex: 1; height: 9px; background: rgba(10, 18, 28, 0.7); border: 1px solid rgba(160, 200, 230, 0.3); border-radius: 4px; overflow: hidden; }
+.m-fill { height: 100%; width: 0%; transition: width 0.12s linear; }
+.m-fill.thr { background: #ffd98a; }
+.m-fill.fuel { background: #9fe8a9; }
+.m-fill.hull { background: #7fb3e8; }
+#row-fuel.warn .m-fill.fuel { background: #ff7a6b; }
+#row-fuel.warn .m-label { color: #ff9d8a; }
+#radar {
+  position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(30px + env(safe-area-inset-bottom));
+  width: clamp(96px, 15vw, 148px); height: auto;
+}
+#message {
+  position: absolute; top: 19%; left: 50%; transform: translateX(-50%);
+  font-size: clamp(15px, 3vw, 26px); font-weight: 800; letter-spacing: 0.1em; text-align: center;
+  color: #ffe9b0; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); opacity: 0; transition: opacity 0.35s;
+  max-width: 92vw;
+}
+#atc {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  background: rgba(6, 12, 20, 0.72); border: 1px solid rgba(255, 217, 138, 0.35); border-radius: 6px;
+  padding: 5px 14px; font-size: clamp(11px, 1.8vw, 15px); color: #ffe9b0; text-align: center;
+  max-width: min(92vw, 760px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#controls-hint {
+  position: absolute; right: calc(8px + env(safe-area-inset-right)); top: calc(6px + env(safe-area-inset-top));
+  font-size: clamp(9px, 1.3vw, 11px); color: rgba(200, 220, 240, 0.55); text-align: right;
+}
+body.touch #controls-hint { display: none; }
+
+/* ---------- Touch controls ---------- */
+#touch-ui { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+#touch-stick { position: absolute; left: 0; bottom: 0; width: 46%; height: 62%; pointer-events: auto; touch-action: none; }
+#stick-base {
+  position: absolute; left: calc(26px + env(safe-area-inset-left)); bottom: calc(64px + env(safe-area-inset-bottom));
+  width: 108px; height: 108px; border-radius: 50%;
+  border: 2px solid rgba(200, 225, 245, 0.35); background: rgba(10, 18, 28, 0.3);
+}
+#stick-knob {
+  position: fixed; width: 52px; height: 52px; border-radius: 50%; z-index: 7;
+  background: rgba(255, 217, 138, 0.5); border: 2px solid rgba(255, 233, 176, 0.8);
+  transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+#touch-throttle {
+  position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(190px + env(safe-area-inset-bottom));
+  width: 52px; height: 168px; border-radius: 10px; pointer-events: auto; touch-action: none;
+  border: 2px solid rgba(200, 225, 245, 0.35); background: rgba(10, 18, 28, 0.4);
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+#touch-throttle span {
+  position: absolute; inset: auto 0 4px 0; text-align: center; font-size: 10px; font-weight: 700;
+  color: #ffe9b0; letter-spacing: 0.08em;
+}
+#thr-fill { width: 100%; height: 0%; background: rgba(255, 217, 138, 0.45); }
+.touch-btn {
+  position: absolute; min-width: 56px; min-height: 48px; padding: 10px 12px;
+  border-radius: 10px; border: 1.5px solid rgba(200, 225, 245, 0.45);
+  background: rgba(10, 18, 28, 0.55); color: #e9eef5; font-weight: 700; font-size: 13px;
+  pointer-events: auto; touch-action: none;
+}
+#btn-brake-touch { right: calc(84px + env(safe-area-inset-right)); bottom: calc(196px + env(safe-area-inset-bottom)); }
+#btn-cam-touch { right: calc(18px + env(safe-area-inset-right)); bottom: calc(376px + env(safe-area-inset-bottom)); }
+#btn-pause-touch { right: calc(18px + env(safe-area-inset-right)); top: calc(64px + env(safe-area-inset-top)); }
+body:not(.touch) #touch-ui { display: none; }
+
+/* ---------- Screens ---------- */
+.screen {
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+}
+#title-screen { background: linear-gradient(180deg, rgba(4, 8, 18, 0.25), rgba(4, 8, 18, 0.55)); }
+.title-block { text-align: center; }
+.title-block h1 {
+  font-size: clamp(38px, 9vw, 92px); letter-spacing: 0.16em; font-weight: 900;
+  color: #ffe9b0; text-shadow: 0 0 34px rgba(255, 170, 60, 0.45), 0 3px 0 rgba(90, 50, 10, 0.6);
+}
+.tagline { font-size: clamp(13px, 2.4vw, 19px); color: #cfe0f0; margin: 6px 0 26px; letter-spacing: 0.06em; }
+.big-btn {
+  pointer-events: auto; cursor: pointer; border: 2px solid #ffca7a; border-radius: 10px;
+  background: linear-gradient(180deg, #b97e26, #8a5a16); color: #fff6e0;
+  font-size: clamp(16px, 2.6vw, 22px); font-weight: 800; letter-spacing: 0.14em;
+  padding: 13px 42px; min-height: 52px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+.big-btn:active { transform: translateY(1px); }
+.fineprint { margin-top: 16px; font-size: clamp(10px, 1.5vw, 12.5px); color: rgba(210, 226, 242, 0.6); }
+
+#lobby { background: rgba(4, 8, 18, 0.45); }
+.lobby-panel {
+  width: min(680px, 96vw); max-height: 94dvh; overflow-y: auto;
+  background: rgba(8, 14, 24, 0.88); border: 1px solid rgba(255, 202, 122, 0.35); border-radius: 14px;
+  padding: clamp(12px, 2.6vw, 24px);
+}
+.lobby-panel h2 { font-size: clamp(16px, 3vw, 23px); letter-spacing: 0.1em; color: #ffd98a; margin-bottom: 10px; }
+.plane-card { border: 1px solid rgba(160, 200, 230, 0.3); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; background: rgba(20, 32, 48, 0.6); }
+.p-name { font-weight: 800; font-size: clamp(14px, 2.4vw, 18px); color: #ffe9b0; }
+.p-spec { font-size: clamp(11px, 1.8vw, 13.5px); color: #cfe0f0; margin-top: 2px; }
+.p-note { font-size: clamp(11px, 1.8vw, 13px); color: #a9c2d8; margin-top: 4px; }
+#sortie-list { display: flex; flex-direction: column; gap: 8px; }
+.sortie-card {
+  pointer-events: auto; cursor: pointer; text-align: left; width: 100%;
+  background: rgba(16, 26, 40, 0.85); border: 1px solid rgba(160, 200, 230, 0.28); border-radius: 10px;
+  padding: 9px 12px; color: #e9eef5; min-height: 56px;
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 10px;
+}
+.sortie-card:hover { border-color: #ffca7a; }
+.s-name { font-weight: 800; font-size: clamp(13px, 2.2vw, 16px); color: #ffe9b0; }
+.s-sub { grid-column: 1; font-size: clamp(11px, 1.8vw, 13px); color: #b9cede; }
+.s-meta { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: clamp(9.5px, 1.5vw, 11.5px); color: #8fd0a9; text-align: right; letter-spacing: 0.05em; }
+.settings-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.set-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #bcd2e6; }
+.settings-row button, .menu-btn {
+  pointer-events: auto; cursor: pointer; min-height: 44px; padding: 8px 14px;
+  border-radius: 8px; border: 1.5px solid rgba(200, 225, 245, 0.4);
+  background: rgba(16, 26, 40, 0.9); color: #e9eef5; font-weight: 700; font-size: 12.5px; letter-spacing: 0.06em;
+}
+#quality-row { display: flex; gap: 6px; }
+#quality-row button.sel { border-color: #ffca7a; color: #ffd98a; background: rgba(90, 60, 16, 0.55); }
+
+#pause { background: rgba(3, 6, 12, 0.55); z-index: 12; }
+.pause-panel { display: flex; flex-direction: column; gap: 10px; align-items: stretch; width: min(320px, 88vw); }
+.pause-panel h2 { text-align: center; letter-spacing: 0.2em; color: #ffd98a; margin-bottom: 4px; }
+
+#debrief { background: rgba(3, 6, 12, 0.38); }
+.debrief-panel {
+  width: min(560px, 95vw); max-height: 94dvh; overflow-y: auto;
+  background: rgba(8, 14, 24, 0.92); border: 1px solid rgba(255, 202, 122, 0.4); border-radius: 14px;
+  padding: clamp(14px, 3vw, 26px); text-align: center;
+}
+.debrief-panel h2 { font-size: clamp(19px, 4vw, 30px); letter-spacing: 0.12em; color: #ffd98a; }
+#debrief-sub { color: #b9cede; font-size: clamp(11.5px, 2vw, 14px); margin: 4px 0 14px; }
+.d-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center;
+  padding: 6px 2px; border-bottom: 1px solid rgba(160, 200, 230, 0.14);
+  font-size: clamp(12.5px, 2.2vw, 15.5px); text-align: left;
+}
+.d-val { color: #cfe0f0; font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; }
+.d-pts { font-family: ui-monospace, Menlo, monospace; color: #ffe9b0; min-width: 64px; text-align: right; }
+.d-grade { border-bottom: none; margin-top: 6px; background: rgba(255, 202, 122, 0.07); border-radius: 8px; padding: 10px 8px; }
+.d-grade-letter { font-size: clamp(30px, 6vw, 44px); font-weight: 900; line-height: 1; }
+.grade-S { color: #ffd94d; text-shadow: 0 0 18px rgba(255, 200, 60, 0.65); }
+.grade-A { color: #9fe8a9; }
+.grade-B { color: #7fb3e8; }
+.grade-C { color: #ff9d8a; }
+.d-note { color: #a9c2d8; font-style: italic; font-size: clamp(11.5px, 2vw, 14px); margin-top: 6px; }
+.d-total { border-bottom: none; border-top: 2px solid rgba(255, 202, 122, 0.5); margin-top: 8px; font-weight: 800; }
+.debrief-btns { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+
+/* Short landscape (Rama's phone with URL bar, ~800x300): compress hard.
+   The right-hand touch cluster (pause/CAM/throttle) owns the right
+   edge, so the ALT tape steps left of it; CAM drops below pause
+   instead of being measured from the bottom (which clipped it). */
+@media (max-height: 340px) {
+  .tape { width: 52px; }
+  .tape-right { right: calc(86px + env(safe-area-inset-right)); }
+  #radar { width: 84px; bottom: calc(132px + env(safe-area-inset-bottom)); }
+  #meters { bottom: calc(26px + env(safe-area-inset-bottom)); width: 124px; }
+  #objective { max-width: 36vw; padding: 5px 8px; }
+  #strip-hdg { width: 230px; }
+  #atc { max-width: 78vw; }
+  #controls-hint { display: none; }
+  #message { top: 13%; }
+  .lobby-panel, .debrief-panel { max-height: 97dvh; }
+  #btn-pause-touch { top: calc(8px + env(safe-area-inset-top)); }
+  #btn-cam-touch { top: calc(8px + env(safe-area-inset-top)); right: calc(84px + env(safe-area-inset-right)); bottom: auto; }
+  #touch-throttle { height: 120px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  #btn-brake-touch { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  #stick-base { display: none; }
+}
+/* Portrait phones: compass drops below the objective panel, the
+   throttle slider moves to the left column (clear of the radar), and
+   CAM sits under the pause button (clear of the ALT tape). */
+@media (max-width: 560px) {
+  .tape { width: 58px; }
+  #radar { width: 96px; bottom: calc(120px + env(safe-area-inset-bottom)); }
+  #objective { max-width: 62vw; }
+  #strip-hdg { width: 170px; top: calc(122px + env(safe-area-inset-top)); }
+  #touch-throttle { left: calc(18px + env(safe-area-inset-left)); right: auto; bottom: calc(200px + env(safe-area-inset-bottom)); }
+  #btn-brake-touch { left: calc(84px + env(safe-area-inset-left)); right: auto; bottom: calc(206px + env(safe-area-inset-bottom)); }
+  #btn-cam-touch { top: calc(128px + env(safe-area-inset-top)); bottom: auto; }
+  #stick-base { bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
